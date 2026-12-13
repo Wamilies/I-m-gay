@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>С Новым Годом! 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(180deg, #0a1a3a 0%, #1e3a6f 50%, #4a6fa5 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #fff;
+    position: relative;
+  }
+  .snowflake {
+    position: fixed;
+    top: -10px;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  header {
+    text-align: center;
+    padding: 30px 20px 10px;
+    position: relative;
+    z-index: 2;
+  }
+  header h1 {
+    font-size: 3em;
+    color: #ffd54f;
+    text-shadow: 3px 3px 0 #c62828, 6px 6px 15px rgba(0,0,0,0.5);
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 3px 3px 0 #c62828, 0 0 10px #ffd54f; }
+    to   { text-shadow: 3px 3px 0 #c62828, 0 0 30px #fff59d, 0 0 50px #ffd54f; }
+  }
+  header p {
+    font-size: 1.2em;
+    margin-top: 10px;
+    color: #e3f2fd;
+  }
+
+  .scene {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    margin: 20px auto;
+    height: 500px;
+    z-index: 2;
+  }
+  .ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 80px;
+    background: linear-gradient(180deg, #e0f7fa 0%, #ffffff 100%);
+    border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+    box-shadow: 0 -5px 20px rgba(255,255,255,0.5);
+  }
+  .tree {
+    position: absolute;
+    bottom: 60px;
+    width: 0; height: 0;
+    border-left: 40px solid transparent;
+    border-right: 40px solid transparent;
+    border-bottom: 100px solid #1b5e20;
+    filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.3));
+  }
+  .tree::before {
+    content: '';
+    position: absolute;
+    top: 30px; left: -30px;
+    width: 0; height: 0;
+    border-left: 30px solid transparent;
+    border-right: 30px solid transparent;
+    border-bottom: 80px solid #2e7d32;
+  }
+  .tree.left { left: 20px; }
+  .tree.right { right: 20px; }
+
+  .hunter-bg {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    height: 460px;
+    animation: bob 3s ease-in-out infinite;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center bottom;
+  }
+  @keyframes bob {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%     { transform: translateX(-50%) translateY(-8px); }
+  }
+
+  .game-section {
+    text-align: center;
+    margin: 30px auto;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+  }
+  .game-section h2 {
+    color: #ffd54f;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 0 #c62828;
+  }
+  .game-info {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 10px 0;
+    font-size: 1.2em;
+  }
+  .game-info span { background: rgba(0,0,0,0.3); padding: 6px 16px; border-radius: 20px; }
+
+  #gameCanvas {
+    background: linear-gradient(180deg, #1e3a6f 0%, #4a6fa5 60%, #e0f7fa 100%);
+    border: 4px solid #ffd54f;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(255,213,79,0.5);
+    max-width: 100%;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .controls-hint {
+    margin-top: 10px;
+    color: #e3f2fd;
+    font-size: 0.95em;
+  }
+
+  #openBtn {
+    display: none;
+    margin: 25px auto;
+    padding: 18px 40px;
+    font-size: 1.4em;
+    font-family: inherit;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(135deg, #c62828, #e53935);
+    border: 3px solid #ffd54f;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255,213,79,0.7), 0 6px 0 #8e0000;
+    animation: pulse 1.2s ease-in-out infinite;
+    transition: transform 0.1s;
+  }
+  #openBtn:hover { transform: scale(1.05); }
+  #openBtn:active { transform: translateY(3px); box-shadow: 0 0 20px rgba(255,213,79,0.7), 0 3px 0 #8e0000; }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 20px rgba(255,213,79,0.7), 0 6px 0 #8e0000; }
+    50%     { box-shadow: 0 0 40px rgba(255,213,79,1), 0 6px 0 #8e0000; }
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.5s;
+  }
+  .modal.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .gift-box {
+    width: 220px;
+    height: 220px;
+    position: relative;
+    animation: shake 0.6s ease-in-out;
+  }
+  @keyframes shake {
+    0%,100% { transform: rotate(0); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+  }
+  .gift-box .body {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #e53935, #b71c1c);
+    border-radius: 10px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .gift-box .ribbon-v {
+    position: absolute;
+    left: 50%; top: 0;
+    transform: translateX(-50%);
+    width: 30px; height: 100%;
+    background: #ffd54f;
+  }
+  .gift-box .ribbon-h {
+    position: absolute;
+    top: 50%; left: 0;
+    transform: translateY(-50%);
+    width: 100%; height: 30px;
+    background: #ffd54f;
+  }
+  .gift-box .bow {
+    position: absolute;
+    top: -30px; left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 50px;
+    background: #ffd54f;
+    border-radius: 50%;
+    box-shadow: inset -10px 0 0 #ffb300;
+  }
+
+  .note {
+    display: none;
+    background: #fff8e1;
+    color: #5d4037;
+    padding: 40px 50px;
+    border-radius: 10px;
+    font-size: 2em;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    transform: rotate(-3deg);
+    border: 3px dashed #c62828;
+    animation: popIn 0.6s cubic-bezier(.17,.67,.5,1.5);
+    max-width: 90%;
+  }
+  .note.show { display: block; }
+  @keyframes popIn {
+    0% { transform: scale(0) rotate(-30deg); }
+    100% { transform: scale(1) rotate(-3deg); }
+  }
+  .note .emoji { font-size: 1.5em; display: block; margin-top: 15px; }
+  .close-note {
+    margin-top: 20px;
+    padding: 10px 25px;
+    font-size: 0.7em;
+    background: #c62828;
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #b3e5fc;
+    position: relative;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎄 С Новым 2027 Годом! 🎄</h1>
+  <p>Хантер в костюме оленя спешит поздравить тебя ✨</p>
+</header>
+
+<div class="scene">
+  <div class="tree left"></div>
+  <div class="tree right"></div>
+  <div class="ground"></div>
+
+  <!-- Хантер - сгенерированное изображение -->
+  <div class="hunter-bg" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjQ2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48L3N2Zz4=');"></div>
+</div>
+
+<section class="game-section">
+  <h2>🎁 Помоги Хантеру поймать подарки! 🎁</h2>
+  <div class="game-info">
+    <span>Поймано: <b id="score">0</b> / <b id="target">10</b></span>
+    <span>Время: <b id="time">0</b>с</span>
+  </div>
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+  <div class="controls-hint">← → или A/D, либо двигай мышкой</div>
+  <button id="openBtn">🎁 ОТКРЫТЬ ПОСЛЕДНИЙ ПОДАРОК 🎁</button>
+</section>
+
+<div class="modal" id="modal">
+  <div class="gift-box" id="giftBox">
+    <div class="body">
+      <div class="ribbon-v"></div>
+      <div class="ribbon-h"></div>
+    </div>
+    <div class="bow"></div>
+  </div>
+  <div class="note" id="note">
+    🎄 ПОЗДРАВЛЯЮ С НГ! 🎄
+    <span class="emoji">🎅✨🎁</span>
+    <button class="close-note" onclick="closeNote()">Спасибо! ❤️</button>
+  </div>
+</div>
+
+<footer>
+  Сделано с ❤️ в честь Нового Года • Дом Совы 🦉
+</footer>
+
+<script>
+  const snowSymbols = ['❄','❅','❆','*'];
+  for (let i = 0; i < 50; i++) {
+    const s = document.createElement('div');
+    s.className = 'snowflake';
+    s.textContent = snowSymbols[Math.floor(Math.random()*snowSymbols.length)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (Math.random() * 18 + 10) + 'px';
+    s.style.opacity = Math.random() * 0.7 + 0.3;
+    s.style.animationDuration = (Math.random() * 8 + 6) + 's';
+    s.style.animationDelay = (Math.random() * 10) + 's';
+    document.body.appendChild(s);
+  }
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const TARGET = 10;
+  document.getElementById('target').textContent = TARGET;
+
+  const hunter = {
+    x: W/2 - 30,
+    y: H - 90,
+    w: 60,
+    h: 80,
+    speed: 7
+  };
+
+  const gifts = [];
+  const giftColors = ['#e53935','#43a047','#1e88e5','#fdd835','#8e24aa','#fb8c00'];
+  let score = 0;
+  let gameOver = false;
+  let startTime = Date.now();
+  let spawnTimer = 0;
+
+  const keys = {};
+  document.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+  document.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const scale = W / rect.width;
+    const mx = (e.clientX - rect.left) * scale;
+    hunter.x = mx - hunter.w/2;
+  });
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const scale = W / rect.width;
+    const mx = (e.touches[0].clientX - rect.left) * scale;
+    hunter.x = mx - hunter.w/2;
+  }, {passive:false});
+
+  function spawnGift() {
+    gifts.push({
+      x: Math.random() * (W - 40),
+      y: -40,
+      w: 35,
+      h: 35,
+      color: giftColors[Math.floor(Math.random()*giftColors.length)],
+      vy: 2 + Math.random() * 2.5,
+      rot: 0,
+      vr: (Math.random()-0.5)*0.1
+    });
+  }
+
+  function drawMiniHunter(x, y, w, h) {
+    ctx.fillStyle = '#1a1a1a';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.fillRect(x+8, y+22, w-16, 28);
+    ctx.strokeRect(x+8, y+22, w-16, 28);
+
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(x+10, y+45, w-20, h-45);
+    ctx.strokeRect(x+10, y+45, w-20, h-45);
+    ctx.fillStyle = '#e8c840';
+    ctx.fillRect(x+10, y+45, w-20, 10);
+    ctx.fillRect(x+10, y+h-18, w-20, 8);
+    ctx.strokeRect(x+10, y+45, w-20, 10);
+    ctx.strokeRect(x+10, y+h-18, w-20, 8);
+
+    ctx.fillStyle = '#f5e0c8';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(x+w/2, y+14, 16, 0, Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f5e0c8';
+    ctx.beginPath();
+    ctx.moveTo(x+w/2-13, y+10);
+    ctx.lineTo(x+w/2-22, y+2);
+    ctx.lineTo(x+w/2-8, y+14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x+w/2+13, y+10);
+    ctx.lineTo(x+w/2+22, y+2);
+    ctx.lineTo(x+w/2+8, y+14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#e8dcc8';
+    ctx.beginPath();
+    ctx.arc(x+w/2, y+7, 17, Math.PI, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x+w/2-8, y+3);
+    ctx.lineTo(x+w/2-5, y-6);
+    ctx.lineTo(x+w/2-1, y+3);
+    ctx.lineTo(x+w/2+3, y-5);
+    ctx.lineTo(x+w/2+7, y+3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x+w/2-10, y+2);
+    ctx.lineTo(x+w/2-15, y-8);
+    ctx.moveTo(x+w/2-12, y-3);
+    ctx.lineTo(x+w/2-18, y-5);
+    ctx.moveTo(x+w/2+10, y+2);
+    ctx.lineTo(x+w/2+15, y-8);
+    ctx.moveTo(x+w/2+12, y-3);
+    ctx.lineTo(x+w/2+18, y-5);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(212,168,138,0.7)';
+    ctx.beginPath();
+    ctx.ellipse(x+w/2-6, y+16, 5, 3, 0, 0, Math.PI*2);
+    ctx.ellipse(x+w/2+6, y+16, 5, 3, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x+w/2-6, y+14, 4, 0, Math.PI*2);
+    ctx.arc(x+w/2+6, y+14, 4, 0, Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#6b4226';
+    ctx.beginPath();
+    ctx.arc(x+w/2-6, y+14.5, 2.5, 0, Math.PI*2);
+    ctx.arc(x+w/2+6, y+14.5, 2.5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(x+w/2-6, y+15, 1.2, 0, Math.PI*2);
+    ctx.arc(x+w/2+6, y+15, 1.2, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x+w/2-6, y+14, 4.5, Math.PI, 0);
+    ctx.arc(x+w/2+6, y+14, 4.5, Math.PI, 0);
+    ctx.stroke();
+
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x+w/2-10, y+10);
+    ctx.quadraticCurveTo(x+w/2-6, y+8, x+w/2-2, y+10);
+    ctx.moveTo(x+w/2+2, y+10);
+    ctx.quadraticCurveTo(x+w/2+6, y+8, x+w/2+10, y+10);
+    ctx.stroke();
+
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x+w/2-2, y+18);
+    ctx.quadraticCurveTo(x+w/2, y+21, x+w/2+2, y+18);
+    ctx.stroke();
+
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x+w/2-4, y+24);
+    ctx.quadraticCurveTo(x+w/2, y+25, x+w/2+4, y+24);
+    ctx.stroke();
+
+    ctx.fillStyle = '#c62828';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.fillRect(x+5, y+28, w-10, 7);
+    ctx.strokeRect(x+5, y+28, w-10, 7);
+    ctx.fillStyle = '#e53935';
+    ctx.fillRect(x+w-12, y+33, 7, 12);
+    ctx.strokeRect(x+w-12, y+33, 7, 12);
+  }
+
+  function drawGift(g) {
+    ctx.save();
+    ctx.translate(g.x + g.w/2, g.y + g.h/2);
+    ctx.rotate(g.rot);
+    ctx.fillStyle = g.color;
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-g.w/2, -g.h/2, g.w, g.h);
+    ctx.strokeRect(-g.w/2, -g.h/2, g.w, g.h);
+    ctx.fillStyle = '#ffd54f';
+    ctx.fillRect(-3, -g.h/2, 6, g.h);
+    ctx.fillRect(-g.w/2, -3, g.w, 6);
+    ctx.beginPath();
+    ctx.ellipse(-6, -g.h/2-3, 6, 4, 0, 0, Math.PI*2);
+    ctx.ellipse(6, -g.h/2-3, 6, 4, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function update() {
+    if (gameOver) return;
+
+    if (keys['arrowleft'] || keys['a']) hunter.x -= hunter.speed;
+    if (keys['arrowright'] || keys['d']) hunter.x += hunter.speed;
+    hunter.x = Math.max(0, Math.min(W - hunter.w, hunter.x));
+
+    spawnTimer++;
+    if (spawnTimer > 45) {
+      spawnGift();
+      spawnTimer = 0;
+    }
+
+    for (let i = gifts.length - 1; i >= 0; i--) {
+      const g = gifts[i];
+      g.y += g.vy;
+      g.rot += g.vr;
+
+      if (g.x < hunter.x + hunter.w &&
+          g.x + g.w > hunter.x &&
+          g.y + g.h > hunter.y &&
+          g.y < hunter.y + hunter.h) {
+        gifts.splice(i, 1);
+        score++;
+        document.getElementById('score').textContent = score;
+        if (score >= TARGET) {
+          gameOver = true;
+          document.getElementById('openBtn').style.display = 'inline-block';
+        }
+        continue;
+      }
+
+      if (g.y > H) gifts.splice(i, 1);
+    }
+
+    const elapsed = Math.floor((Date.now() - startTime)/1000);
+    document.getElementById('time').textContent = elapsed;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(W/2, H+20, W/1.5, 60, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    gifts.forEach(drawGift);
+    drawMiniHunter(hunter.x, hunter.y, hunter.w, hunter.h);
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  document.getElementById('openBtn').addEventListener('click', () => {
+    const modal = document.getElementById('modal');
+    const giftBox = document.getElementById('giftBox');
+    const note = document.getElementById('note');
+    modal.classList.add('show');
+    giftBox.style.display = 'block';
+    note.classList.remove('show');
+
+    setTimeout(() => {
+      giftBox.style.transition = 'transform 0.8s, opacity 0.8s';
+      giftBox.style.transform = 'scale(1.5) rotate(20deg)';
+      giftBox.style.opacity = '0';
+      setTimeout(() => {
+        giftBox.style.display = 'none';
+        note.classList.add('show');
+      }, 700);
+    }, 700);
+  });
+
+  function closeNote() {
+    document.getElementById('modal').classList.remove('show');
+    const giftBox = document.getElementById('giftBox');
+    giftBox.style.transition = '';
+    giftBox.style.transform = '';
+    giftBox.style.opacity = '';
+  }
+</script>
+</body>
+</html>
